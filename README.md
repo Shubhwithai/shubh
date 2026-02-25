@@ -1,46 +1,68 @@
-# 🚀 Portkey AI — Content Engine
+# 🚀 Portkey AI — DevRel Content Engine
 
-> An AI-powered content generation engine for **Portkey AI** DevRel — producing cookbooks, tweets, LinkedIn posts, technical blogs, code snippets, coding tutorials, and programming guides at scale.
+> An AI-powered content generation engine for **Portkey AI** DevRel — type any topic and instantly get cookbooks, tweets, LinkedIn posts, technical blogs, code snippets, coding tutorials, and programming guides.
 
 ## 🎯 What This Is
 
-This is a **Claude-powered content engine** (agent skill) specifically built for Portkey AI's developer relations. Feed it a weekly content plan, and it generates production-ready content across **7 formats** — all in Portkey's voice, with accurate SDK code, and optimized for each platform.
+This is a **topic-driven content engine** that works inside any AI coding assistant. Give it a topic — a model release, a feature, an agent framework, a provider — and it generates all **7 content formats** simultaneously, in Portkey's voice, with accurate SDK code.
 
 ### The DevRel Value Proposition
 
 | Problem | Solution |
 |---------|----------|
-| Content creation is slow and inconsistent | Automated engine generates all formats from a single plan |
+| Content creation is slow and inconsistent | Type any topic → all 7 formats generated instantly |
 | Code examples get outdated | Templates enforce latest `portkey_ai` SDK patterns |
 | Multi-platform posting is tedious | One topic → cookbook + tweet + LinkedIn + blog simultaneously |
 | Brand voice varies across authors | Centralized voice guidelines ensure consistency |
-| New features need documentation fast | Topic-driven workflow enables same-day content for launches |
+| New model/feature needs day-one content | Topic-driven workflow enables same-day launch content |
+
+---
+
+## 🚀 Quick Start
+
+Open this project in **Antigravity**, **Claude Code**, or **Claude Desktop** and type:
+
+```text
+Read DEVRAL_SKILL.md and generate all content for: "Claude Sonnet 4.6 Model Release"
+```
+
+That's it. The engine creates `output/claude-sonnet-4-6-model-release/` and generates all 7 content types inside it.
+
+---
 
 ## 📁 Project Structure
 
 ```
-portkey-content-engine/
-├── CLAUDE.md                          # Agent instructions (the brain)
-├── README.md                          # This file
+Portkey-Devral-Agent/
+├── DEVRAL_SKILL.md          # 🧠 The agent skill (brain of the engine)
+├── PROMPT_EXAMPLES.md       # 📝 Ready-made demo prompts
+├── README.md                # This file
 ├── config/
-│   └── settings.md                    # Brand info, defaults, env vars
+│   └── settings.md          # Brand info, defaults, env vars
 ├── templates/
-│   ├── cookbook-template.md            # Jupyter notebook cookbooks
-│   ├── tweet-thread-template.md       # X/Twitter threads
-│   ├── linkedin-post-template.md      # LinkedIn posts
-│   ├── technical-blog-template.md     # Deep-dive technical blogs
-│   ├── code-snippet-template.md       # Multi-language code snippets
-│   ├── coding-blog-template.md        # Tutorial-style coding blogs
-│   └── programming-guide-template.md  # Language integration guides
-├── plans/
-│   └── week-1.md                      # Weekly content plans
-├── topics/
-│   └── week-1-topics.md               # Trending topics & news
+│   ├── cookbook-template.md
+│   ├── tweet-thread-template.md
+│   ├── linkedin-post-template.md
+│   ├── technical-blog-template.md
+│   ├── code-snippet-template.md
+│   ├── coding-blog-template.md
+│   ├── programming-guide-template.md
+│   └── snippet-image-template.html
 └── output/
-    └── samples/                       # Sample generated content
+    ├── {topic-slug}/        # Auto-created per topic
+    │   ├── cookbooks/
+    │   ├── tweets/
+    │   ├── linkedin/
+    │   ├── blogs/
+    │   ├── snippets/
+    │   ├── guides/
+    │   └── content.csv
+    └── samples/             # Reference outputs
 ```
 
-## 🛠 Content Types
+---
+
+## 🛠 Content Types Generated
 
 | # | Type | Format | Platform |
 |---|------|--------|----------|
@@ -48,9 +70,11 @@ portkey-content-engine/
 | 2 | **Tweet Threads** | `.md` | X/Twitter |
 | 3 | **LinkedIn Posts** | `.md` | LinkedIn |
 | 4 | **Technical Blogs** | `.md` | Blog, Dev.to, Medium |
-| 5 | **Code Snippets** | `.md` | Docs, GitHub, Social |
+| 5 | **Code Snippets** | `.md` + `.html` | Docs, GitHub, Social |
 | 6 | **Coding Blogs** | `.md` | Blog, Dev.to |
 | 7 | **Programming Guides** | `.md` | Docs |
+
+---
 
 ## 📊 Content Buckets
 
@@ -63,83 +87,77 @@ portkey-content-engine/
 | Advanced Patterns | Caching, MCP Gateway, conditional routing |
 | Getting Started | SDK setup, first API call, quickstart |
 
-## 🚀 How to Use
+---
 
-### 1. Set up environment
-```bash
-export PORTKEY_API_KEY=your_portkey_key
-export OPENAI_API_KEY=your_openai_key
-```
+## 🎬 CEO Demo: Example Prompts
 
-### 2. Create a weekly plan
-Edit `plans/week-X.md` with your content schedule.
-
-### 3. Run the engine
-Open this project in an AI coding assistant (Claude Code, Cursor, etc.) and say:
+### New Model Releases
 ```text
-/read DEVRAL_SKILL.md
-
-Adopt the Portkey DevRel Content Engine persona as defined in DEVRAL_SKILL.md.
-
-Your objective is to generate all content for Week 1. 
-
-1. Start by reading `plans/week-1.md` and `topics/week-1-topics.md`.
-2. Create your `task.md` checklist.
-3. Begin the strict "Content Generation Loop". 
-   - CRITICAL: For EVERY single piece of content, you MUST use `view_file` to read the specific template in the `templates/` directory BEFORE writing the content. Read the template -> generate the high-quality content -> save the file -> repeat. Do not rely on memory for template structures.
-4. Ensure every output is deeply descriptive, highly detailed, and actively mentions our 2026 milestones ($15M Series A, 125M daily requests, Gartner Cool Vendor, AgentKit, etc.) where appropriate. 
-5. Wait for no further input; execute step-by-step and generate all files for Week 1.
+ generate all content for: "Claude Sonnet 4.6 Model Release"
+```
+```text
+ generate all content for: "GPT-5 Launch — First Look with Portkey"
+```
+```text
+ generate all content for: "Gemini 3 Flash Ultra — Speed & Cost Benchmark"
 ```
 
-### 4. Review & publish
-All generated content lands in `output/week-X/` organized by format.
+### Agent Framework Integrations
+```text
+ generate all content for: "CrewAI Multi-Agent with Portkey Observability"
+```
+```text
+ generate all content for: "OpenAI Agents SDK with Portkey Gateway"
+```
+
+### Portkey Feature Deep-Dives
+```text
+ generate all content for: "Portkey MCP Gateway — Centralized MCP Server Management"
+```
+```text
+ generate all content for: "Enterprise Guardrails with Javelin AI Security"
+```
+```text
+ generate all content for: "Semantic Caching — Save 40% on LLM Costs"
+```
+
+### Provider Comparisons
+```text
+ generate all content for: "GPT-4o vs Claude Sonnet vs Gemini Flash — Cost & Speed Comparison"
+```
+
+> See `PROMPT_EXAMPLES.md` for the full list of demo-ready prompts.
+
+---
+
+## 🔧 How It Works
+
+```
+User types: "Claude Sonnet 4.6 Model Release"
+            ↓
+Agent parses topic → extracts: model, provider, event type
+            ↓
+Agent maps to Portkey features → fallbacks, routing, getting started
+            ↓
+Creates: output/claude-sonnet-4-6-model-release/
+            ↓
+Generates ALL 7 content types + tracks in content.csv
+```
+
+---
 
 ## 🔑 Key Features
 
+- **Topic-driven**: Any prompt → instant content generation
 - **7 content formats** from a single topic
-- **Portkey SDK-accurate** code in every example
+- **Portkey SDK-accurate** code in every example  
 - **Multi-language** snippets (Python, JavaScript, cURL)
 - **Platform-optimized** (character limits, hashtags, carousels)
 - **Brand-consistent** voice across all content
 - **Production-focused** messaging (reliability, observability, scale)
+- **250+ LLM providers** reference built-in
 
-## 📦 Recent Outputs: Week 1
-
-The Content Engine successfully generated the following production-ready assets for Week 1 (Focus: Getting Started & AI Gateway Reliability):
-
-```text
-output/week-1/
-├── blogs/
-│   ├── coding/
-│   │   └── 5-semantic-caching-tutorial.md
-│   └── technical/
-│       ├── 1-fallbacks-blog.md
-│       └── 2-cost-optimization-blog.md
-├── cookbooks/
-│   ├── 1-fallbacks.ipynb
-│   ├── 2-observability.ipynb
-│   ├── 3-enterprise-guardrails.ipynb
-│   ├── 4-openai-agentkit.ipynb
-│   └── 6-getting-started.ipynb
-├── guides/
-│   └── python-integration-guide.md
-├── linkedin/
-│   ├── 1-retries-timeouts-linkedin.md
-│   ├── 2-cost-optimization-linkedin.md
-│   ├── 4-crewai-integration-linkedin.md
-│   ├── 5-semantic-caching-linkedin.md
-│   └── 6-getting-started-linkedin.md
-├── snippets/
-│   └── 6-getting-started-snippets.md
-└── tweets/
-    ├── 1-fallbacks-tweet.md
-    ├── 2-load-balancing-tweet.md
-    ├── 2-observability-tweet.md
-    ├── 3-enterprise-guardrails-tweet.md
-    ├── 4-crewai-integration-tweet.md
-    ├── 4-openai-agentkit-tweet.md
-    └── 6-getting-started-tweet.md
-```
+---
 
 ## 📚 Resources
 

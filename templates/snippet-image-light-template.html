@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{MODEL_NAME}} — Portkey AI</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Fira+Code:wght@400;500&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* ── Page / Canvas ─────────────────────────────────────────────── */
+        body {
+            min-width: 420px;
+            min-height: 100vh;
+            font-family: 'Inter', sans-serif;
+            position: relative;
+            overflow: auto;
+            background: #f0f0f5;
+        }
+
+        /* Subtle grid overlay — matches reference image */
+        body::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(160, 150, 200, 0.18) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(160, 150, 200, 0.18) 1px, transparent 1px);
+            background-size: 40px 40px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Soft gradient blobs — blue left, pink-rose right */
+        body::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background:
+                radial-gradient(ellipse 55% 70% at -5% 60%, rgba(147, 197, 253, 0.45) 0%, transparent 70%),
+                radial-gradient(ellipse 50% 60% at 105% 50%, rgba(252, 165, 165, 0.40) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* ── Content wrapper ───────────────────────────────────────────── */
+        .content {
+            position: relative;
+            z-index: 1;
+            padding: 64px 64px 0 64px;
+        }
+
+        /* ── Logo row ──────────────────────────────────────────────────── */
+        .logos {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 36px;
+        }
+
+        /* Portkey icon — purple rounded square */
+        .logo-portkey {
+            width: 52px;
+            height: 52px;
+            background: #ede9fe;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        /* SVG icon for Portkey (network/routing arrows) */
+        .logo-portkey svg {
+            width: 28px;
+            height: 28px;
+        }
+
+        /* Provider icon — styled to match brand */
+        /* Default: Anthropic amber. Override via id="logoProvider" style at generation time. */
+        /* Presets: anthropic=#fef3c7  openai=#d1fae5  google=#dbeafe  mistral=#ffedd5 */
+        .logo-provider {
+            width: 52px;
+            height: 52px;
+            background: #fef3c7;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .logo-provider svg {
+            width: 26px;
+            height: 26px;
+        }
+
+        /* Provider name text next to icon */
+        .provider-name {
+            font-size: 28px;
+            font-weight: 600;
+            color: #1a1523;
+            letter-spacing: -0.3px;
+        }
+
+        /* ── Model headline ────────────────────────────────────────────── */
+        .model-name {
+            font-size: 52px;
+            font-weight: 700;
+            color: #0f0a1e;
+            letter-spacing: -1px;
+            line-height: 1.15;
+            margin-bottom: 16px;
+        }
+
+        .model-desc {
+            font-size: 24px;
+            line-height: 1.5;
+            color: #4a4060;
+            font-weight: 400;
+            max-width: 680px;
+            margin-bottom: 48px;
+        }
+
+        /* ── Code card ─────────────────────────────────────────────────── */
+        .code-card {
+            background: #ffffff;
+            border-radius: 20px 20px 0 0;
+            border: 1px solid rgba(200, 195, 220, 0.5);
+            border-bottom: none;
+            box-shadow: 0 -4px 40px rgba(100, 80, 160, 0.10), 0 0 0 0.5px rgba(180, 170, 210, 0.3);
+            overflow: hidden;
+        }
+
+        /* Code body — no chrome bar, straight into code */
+        .code-body {
+            padding: 28px 32px 0 32px;
+            font-family: 'Fira Code', 'Fira Mono', 'JetBrains Mono', monospace;
+            font-size: 20px;
+            line-height: 1.75;
+            overflow: hidden;
+        }
+
+        .code-row {
+            display: flex;
+            align-items: baseline;
+        }
+
+        .line-num {
+            width: 36px;
+            text-align: right;
+            color: #c8c0dc;
+            font-size: 17px;
+            user-select: none;
+            margin-right: 28px;
+            flex-shrink: 0;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .code-text {
+            white-space: pre;
+            color: #1a1030;
+        }
+
+        /* ── Syntax colours (light theme, per reference image) ─────────── */
+        /* keywords: purple */
+        [data-t="kw"] {
+            color: #7c3aed;
+        }
+
+        /* method calls / dotted: cyan-blue */
+        [data-t="fn"] {
+            color: #0891b2;
+        }
+
+        /* strings: teal/cyan */
+        [data-t="str"] {
+            color: #0891b2;
+        }
+
+        /* numbers: amber */
+        [data-t="num"] {
+            color: #b45309;
+        }
+
+        /* comments: gray */
+        [data-t="cmt"] {
+            color: #9ca3af;
+            font-style: italic;
+        }
+
+        /* operators: inherit */
+        [data-t="op"] {
+            color: #1a1030;
+        }
+
+        /* ── Edit mode textarea ────────────────────────────────────────── */
+        .editor-textarea {
+            display: none;
+            width: 100%;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: #1a1030;
+            font-family: 'Fira Code', monospace;
+            font-size: 20px;
+            line-height: 1.75;
+            resize: none;
+            padding: 28px 32px 28px 96px;
+            min-height: 300px;
+        }
+
+        /* ── Toggle button ──────────────────────────────────────────────── */
+        .toggle-row {
+            display: flex;
+            justify-content: flex-end;
+            padding: 8px 16px;
+            border-top: 1px solid rgba(200, 195, 220, 0.3);
+            background: #faf9fc;
+        }
+
+        .toggle-btn {
+            background: rgba(124, 58, 237, 0.08);
+            color: #7c3aed;
+            border: 1px solid rgba(124, 58, 237, 0.2);
+            border-radius: 8px;
+            padding: 4px 16px;
+            font-family: 'Inter', sans-serif;
+            font-size: 13px;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+
+        .toggle-btn:hover {
+            background: rgba(124, 58, 237, 0.14);
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="content">
+        <!-- Hidden span for dashboard filename extraction -->
+        <span id="filename" style="display:none">{{FILENAME}}</s>
+
+            <!-- Logo Row -->
+            <div class="logos">
+                <!-- Portkey logo — network routing icon -->
+                <div class="logo-portkey">
+                    <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="6" cy="14" r="3" fill="#7c3aed" />
+                        <circle cx="22" cy="7" r="3" fill="#7c3aed" />
+                        <circle cx="22" cy="21" r="3" fill="#7c3aed" />
+                        <line x1="9" y1="14" x2="19" y2="7.5" stroke="#7c3aed" stroke-width="2"
+                            stroke-linecap="round" />
+                        <line x1="9" y1="14" x2="19" y2="20.5" stroke="#7c3aed" stroke-width="2"
+                            stroke-linecap="round" />
+                    </svg>
+                </div>
+
+                <!-- Provider logo — customize per provider -->
+                <div class="logo-provider">
+                    <!-- Default: Anthropic Claude asterisk-style icon -->
+                    <svg id="providerIcon" viewBox="0 0 26 26" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <!-- Claude asterisk — 6 arms -->
+                        <line x1="13" y1="3" x2="13" y2="23" stroke="#d97706" stroke-width="2.2"
+                            stroke-linecap="round" />
+                        <line x1="3.73" y1="8" x2="22.27" y2="18" stroke="#d97706" stroke-width="2.2"
+                            stroke-linecap="round" />
+                        <line x1="3.73" y1="18" x2="22.27" y2="8" stroke="#d97706" stroke-width="2.2"
+                            stroke-linecap="round" />
+                    </svg>
+                </div>
+
+                <!-- Provider text name -->
+                <span class="provider-name" id="providerNameText">{{PROVIDER_NAME}}</s>
+            </div>
+
+            <!-- Model headline -->
+            <h1 class="model-name" id="modelNameEl">{{MODEL_NAME}}</h1>
+            <p class="model-desc" id="modelDescEl">{{MODEL_DESC}}</p>
+
+            <!-- Code card — open at the bottom (crops like reference image) -->
+            <div class="code-card">
+                <div class="code-body" id="codeDisplay"></div>
+                <textarea class="editor-textarea" id="editorTextarea" spellcheck="false">{{CODE_CONTENT}}</textarea>
+                <div class="toggle-row">
+                    <button class="toggle-btn" id="toggleBtn" onclick="toggleMode()">Edit</button>
+                </div>
+            </div>
+
+    </div><!-- /content -->
+
+    <script>
+        /* ── Syntax highlighter (light Python theme) ────────────────────── */
+        const KW = /\b(import|from|as|def|class|return|if|elif|else|for|while|in|not|and|or|is|None|True|False|try|except|with|raise|lambda|pass|break|continue|yield|async|await|global|nonlocal|del)\b/g;
+        const BIN = /\b(os|str|int|float|bool|list|dict|tuple|set|len|print|range|type|getenv|self|super|open|json|Any|Optional)\b/g;
+
+        function highlightLine(line) {
+            if (!line.trim()) return '&nbsp;';
+            let e = line
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+
+            // Comments first
+            e = e.replace(/(#.*)$/, '<span data-t="cmt">$1</span>');
+            const ci = e.indexOf('<span data-t="cmt">');
+            const code = ci >= 0 ? e.slice(0, ci) : e;
+            const comm = ci >= 0 ? e.slice(ci) : '';
+
+            let h = code;
+            // Strings (single + double + f-strings)
+            h = h.replace(/(f?"""[\s\S]*?"""|f?'''[\s\S]*?'''|f?"[^"]*"|f?'[^']*')/g, '<span data-t="str">$1</span>');
+            // Numbers
+            h = h.replace(/\b(\d+\.?\d*)\b/g, '<span data-t="num">$1</span>');
+            // Keywords
+            h = h.replace(KW, '<span data-t="kw">$1</span>');
+            // Built-ins
+            h = h.replace(BIN, '<span data-t="fn">$1</span>');
+            // def name
+            h = h.replace(/\bdef\s+([a-zA-Z_]\w*)/g, (m, n) => m.replace(n, `<span data-t="fn">${n}</span>`));
+            // method calls
+            h = h.replace(/(\.[a-z_][a-zA-Z0-9_]*)\s*\(/g, '<span data-t="fn">$1</span>(');
+
+            return h + comm;
+        }
+
+        function renderCode(code) {
+            const lines = code.split('\n');
+            document.getElementById('codeDisplay').innerHTML = lines
+                .map((line, i) =>
+                    `<div class="code-row">` +
+                    `<span class="line-num">${i + 1}</s>` +
+                    `<span class="code-text">${highlightLine(line)}</s>` +
+                    `</div>`
+                )
+                .join('');
+        }
+
+        /* ── Toggle edit / done ─────────────────────────────────────────── */
+        let editMode = false;
+        const display = document.getElementById('codeDisplay');
+        const textarea = document.getElementById('editorTextarea');
+        const btn = document.getElementById('toggleBtn');
+
+        function toggleMode() {
+            editMode = !editMode;
+            if (editMode) {
+                display.style.display = 'none';
+                textarea.style.display = 'block';
+                textarea.focus();
+                btn.textContent = 'Done';
+            } else {
+                textarea.style.display = 'none';
+                display.style.display = 'block';
+                btn.textContent = 'Edit';
+                renderCode(textarea.value);
+            }
+        }
+
+        textarea.addEventListener('keydown', e => {
+            if (e.key === 'Tab') {
+                e.preventDefault();
+                const s = textarea.selectionStart;
+                textarea.value =
+                    textarea.value.slice(0, s) + '  ' + textarea.value.slice(textarea.selectionEnd);
+                textarea.selectionStart = textarea.selectionEnd = s + 2;
+            }
+        });
+
+        /* ── Provider color helpers ─────────────────────────────────────── */
+        // Call setProvider() to instantly re-brand for a different provider:
+        // setProvider("openai")  → green
+        // setProvider("google")  → blue
+        // setProvider("mistral") → orange
+        // setProvider("anthropic") → amber (default)
+        const PROVIDER_THEMES = {
+            anthropic: { bg: '#fef3c7', icon: '#d97706', name: 'Claude', svgPath: 'asterisk' },
+            openai: { bg: '#d1fae5', icon: '#059669', name: 'OpenAI', svgPath: 'o' },
+            google: { bg: '#dbeafe', icon: '#2563eb', name: 'Gemini', svgPath: 'g' },
+            mistral: { bg: '#ffedd5', icon: '#ea580c', name: 'Mistral', svgPath: 'm' },
+        };
+
+        // Initial render
+        renderCode(textarea.value);
+    </script>
+
+</body>
+
+</html>

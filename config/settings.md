@@ -39,12 +39,15 @@ js_package: "portkey-ai"
 python_version: "3.9+"
 node_version: "18+"
 
-# Default Models (for examples)
+# Default Models (for examples — always use latest stable, non-deprecated IDs)
 default_provider: "openai"
-default_model_openai: "gpt-4o"
-default_model_anthropic: "claude-sonnet-4-20250514"
-default_model_google: "gemini-2.0-flash"
-default_model_mistral: "mistral-large-latest"
+default_model_openai: "gpt-5.2"                    # OpenAI GPT-5.2 (latest stable)
+default_model_anthropic: "claude-sonnet-4-6"        # Claude Sonnet 4.6 (latest stable)
+default_model_google: "gemini-3.1-pro"              # Gemini 3.1 Pro (latest stable)
+default_model_google_fast: "gemini-3.0-flash"       # Gemini 3.0 Flash (fast/cheap)
+default_model_mistral: "mistral-large-2512"       # Always resolves to Mistral's latest
+default_model_azure: "gpt-5.2"                     # Azure OpenAI (same model ID)
+default_model_cohere: "command-r-plus-08-2024"      # Cohere Command R+ (latest)
 
 # Tweet settings
 max_tweet_length: 280
@@ -95,27 +98,35 @@ AWS_SECRET_ACCESS_KEY=your_aws_secret
 
 ```
 output/
-├── week-1/
+├── {topic-slug}/              ← auto-created from user prompt
 │   ├── cookbooks/
-│   │   └── {bucket}-{title}.ipynb
+│   │   └── {topic}-cookbook.ipynb
 │   ├── tweets/
-│   │   └── {bucket}-{title}-tweet.md
+│   │   └── {topic}-tweet.md
 │   ├── linkedin/
-│   │   └── {bucket}-{title}-linkedin.md
+│   │   └── {topic}-linkedin.md
 │   ├── blogs/
 │   │   ├── technical/
-│   │   │   └── {bucket}-{title}-blog.md
+│   │   │   └── {topic}-blog.md
 │   │   └── coding/
-│   │       └── {bucket}-{title}-tutorial.md
+│   │       └── {topic}-tutorial.md
 │   ├── snippets/
-│   │   └── {bucket}-{title}-snippets.md
-│   └── guides/
-│       └── {language}-integration-guide.md
-├── week-2/
-│   └── ...
+│   │   ├── {topic}-snippets.md
+│   │   └── {topic}-snippets.html    ← auto-generated
+│   ├── guides/
+│   │   └── {topic}-guide.md
+│   └── content.csv                  ← auto-generated tracking file
 └── samples/
     └── ...
 ```
+
+### Topic Slug Examples
+| User Prompt | Folder Name |
+|-------------|-------------|
+| `"Claude Sonnet 4.6 Model Release"` | `claude-sonnet-4-6-model-release` |
+| `"CrewAI Multi-Agent with Portkey"` | `crewai-multi-agent-with-portkey` |
+| `"Portkey MCP Gateway Setup"` | `portkey-mcp-gateway-setup` |
+| `"GPT-5 Launch — First Look"` | `gpt-5-launch-first-look` |
 
 ---
 
@@ -153,8 +164,8 @@ client = OpenAI(
 config = {
     "strategy": {"mode": "fallback"},
     "targets": [
-        {"provider": "openai", "override_params": {"model": "gpt-4o"}},
-        {"provider": "anthropic", "override_params": {"model": "claude-sonnet-4-20250514"}}
+        {"provider": "openai", "override_params": {"model": "gpt-4.1"}},
+        {"provider": "anthropic", "override_params": {"model": "claude-sonnet-4-5"}}
     ]
 }
 ```

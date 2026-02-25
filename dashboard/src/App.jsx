@@ -36,13 +36,13 @@ export default function App() {
             .catch(() => { setError('Failed to load week data'); setLoading(false); });
     }, [selectedWeek]);
 
-    const handleSnippetClick = async (row) => {
+    const handleSnippetClick = (row) => {
         const htmlPath = row.image_html_path;
         if (!htmlPath) return;
         const file = htmlPath.split('/').pop();
-        const res = await fetch(`/api/snippet-code/${selectedWeek}/${file}`);
-        const data = await res.json();
-        setActiveSnippet({ ...data, week: selectedWeek, file });
+        // Since server.js maps /output to OUTPUT_DIR, and htmlPath is like "output/gemini.../file.html",
+        // we can just use /${htmlPath}
+        setActiveSnippet({ url: `/${htmlPath}`, filename: file, week: selectedWeek });
     };
 
     const handleFileOpen = (row) => {
@@ -108,7 +108,7 @@ export default function App() {
 
             {activeSnippet && (
                 <SnippetCard
-                    code={activeSnippet.code}
+                    url={activeSnippet.url}
                     filename={activeSnippet.filename}
                     onClose={() => setActiveSnippet(null)}
                 />

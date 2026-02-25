@@ -18,21 +18,34 @@ app.use((req, res, next) => {
 // ── Static: serve the entire output/ directory ────────────────────────────
 app.use('/output', express.static(OUTPUT_DIR));
 
+// ── Helper: find CSV for a topic folder ─────────────────────────────────────
+// Supports both old format ({name}-content.csv) and new format (content.csv)
+function findCsvPath(folderName) {
+  const newFormat = path.join(OUTPUT_DIR, folderName, 'content.csv');
+  if (fs.existsSync(newFormat)) return newFormat;
+  const oldFormat = path.join(OUTPUT_DIR, folderName, `${folderName}-content.csv`);
+  if (fs.existsSync(oldFormat)) return oldFormat;
+  return null;
+}
+
 // ── GET /api/weeks ─────────────────────────────────────────────────────────
-// Returns list of week names that have a CSV file, e.g. ["week-1","week-2"]
+// Returns list of ALL topic/week folders that have a content CSV
 app.get('/api/weeks', (req, res) => {
   try {
     const dirs = fs.readdirSync(OUTPUT_DIR, { withFileTypes: true })
-      .filter(d => d.isDirectory() && /^week-\d+$/.test(d.name))
+      .filter(d => d.isDirectory() && d.name !== 'samples') // skip samples/
       .map(d => d.name)
-      .filter(name => {
-        const csv = path.join(OUTPUT_DIR, name, `${name}-content.csv`);
-        return fs.existsSync(csv);
-      })
+      .filter(name => findCsvPath(name) !== null)           // must have a CSV
       .sort((a, b) => {
-        const na = parseInt(a.split('-')[1]);
-        const nb = parseInt(b.split('-')[1]);
-        return na - nb;
+        // week-N folders sort numerically first, then topic slugs alphabetically
+        const aIsWeek = /^week-\d+$/.test(a);
+        const bIsWeek = /^week-\d+$/.test(b);
+        if (aIsWeek && bIsWeek) {
+          return parseInt(a.split('-')[1]) - parseInt(b.split('-')[1]);
+        }
+        if (aIsWeek) return -1;
+        if (bIsWeek) return 1;
+        return a.localeCompare(b);
       });
     res.json(dirs);
   } catch (err) {
@@ -43,8 +56,8 @@ app.get('/api/weeks', (req, res) => {
 // ── GET /api/weeks/:week ───────────────────────────────────────────────────
 // Returns parsed CSV as JSON array
 app.get('/api/weeks/:week', (req, res) => {
-  const csvPath = path.join(OUTPUT_DIR, req.params.week, `${req.params.week}-content.csv`);
-  if (!fs.existsSync(csvPath)) {
+  const csvPath = findCsvPath(req.params.week);
+  if (!csvPath) {
     return res.status(404).json({ error: 'CSV not found' });
   }
   const raw = fs.readFileSync(csvPath, 'utf-8');

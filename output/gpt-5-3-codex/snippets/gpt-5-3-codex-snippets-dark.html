@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>gpt-5-3-codex-snippets.py — Portkey AI</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #10b981 0%, #059669 35%, #047857 65%, #065f46 100%);
+            font-family: 'Fira Code', monospace;
+            color: #f8f8f2;
+        }
+
+        .editor-window {
+            width: 720px;
+            background: #0d1117;
+            border-radius: 16px;
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.07);
+            overflow: hidden;
+        }
+
+        .title-bar {
+            background: #161b22;
+            padding: 11px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .dots {
+            position: absolute;
+            left: 16px;
+            display: flex;
+            gap: 8px;
+        }
+
+        .dot {
+            width: 13px;
+            height: 13px;
+            border-radius: 50%;
+        }
+
+        .dot.red {
+            background: #ff5f57;
+        }
+
+        .dot.yellow {
+            background: #febc2e;
+        }
+
+        .dot.green {
+            background: #28c840;
+        }
+
+        .title {
+            color: #8b949e;
+            font-size: 13px;
+            font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+            letter-spacing: 0.2px;
+        }
+
+        .code-area {
+            padding: 24px 28px 28px;
+            font-size: 14px;
+            line-height: 1.75;
+        }
+
+        .code-line {
+            white-space: pre;
+        }
+
+        .kw {
+            color: #ff7b72;
+        }
+
+        .bi {
+            color: #79c0ff;
+        }
+
+        .str {
+            color: #a5d6ff;
+        }
+
+        .num {
+            color: #f2cc60;
+        }
+
+        .cmt {
+            color: #8b949e;
+            font-style: italic;
+        }
+
+        .fn {
+            color: #d2a8ff;
+        }
+
+        .toggle-row {
+            display: flex;
+            justify-content: flex-end;
+            padding: 0 28px 16px;
+        }
+
+        .toggle-btn {
+            background: rgba(255, 255, 255, 0.07);
+            color: #8b949e;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 5px 14px;
+            font-family: -apple-system, sans-serif;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .toggle-btn:hover {
+            background: rgba(255, 255, 255, 0.12);
+            color: #c9d1d9;
+        }
+
+        .editor-textarea {
+            display: none;
+            width: 100%;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: #e6edf3;
+            font-family: 'Fira Code', monospace;
+            font-size: 14px;
+            line-height: 1.75;
+            resize: none;
+            caret-color: #58a6ff;
+            min-height: 200px;
+        }
+
+        .watermark {
+            padding: 8px 28px 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .watermark-logo {
+            width: 20px;
+            height: 20px;
+            background: linear-gradient(135deg, #6366F1, #8B5CF6);
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: bold;
+            color: white;
+            font-family: -apple-system, sans-serif;
+        }
+
+        .watermark-text {
+            color: #484f58;
+            font-family: -apple-system, sans-serif;
+            font-size: 11px;
+        }
+
+        .watermark-text span {
+            color: #8b949e;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="editor-window">
+        <div class="title-bar">
+            <div class="dots">
+                <div class="dot red"></div>
+                <div class="dot yellow"></div>
+                <div class="dot green"></div>
+            </div>
+            <span class="title" id="filename">gpt-5-3-codex-portkey.py</span>
+        </div>
+        <div class="code-area">
+            <div id="codeDisplay"></div>
+            <textarea class="editor-textarea" id="editorTextarea" spellcheck="false">import os, json
+from openai import OpenAI
+from portkey_ai import PORTKEY_GATEWAY_URL, createHeaders
+
+# GPT-5.3-Codex via Portkey — zero SDK changes
+# Fallback: Codex → Claude → Gemini on provider failure
+fallback_config = {
+    "strategy": {"mode": "fallback"},
+    "targets": [
+        {"provider": "openai",
+         "api_key": os.getenv("OPENAI_API_KEY"),
+         "override_params": {"model": "gpt-5.3-codex"}},
+        {"provider": "anthropic",
+         "api_key": os.getenv("ANTHROPIC_API_KEY"),
+         "override_params": {"model": "claude-sonnet-4-5"}}
+    ],
+    "cache": {"mode": "semantic", "max_age": 3600}
+}
+
+client = OpenAI(
+    api_key=os.getenv("OPENAI_API_KEY"),
+    base_url=PORTKEY_GATEWAY_URL,
+    default_headers=createHeaders(
+        api_key=os.getenv("PORTKEY_API_KEY"),
+        config=json.dumps(fallback_config),
+        metadata={"feature": "codegen", "_user": "dev_42"}
+    )
+)
+
+response = client.chat.completions.create(
+    model="gpt-5.3-codex",
+    max_tokens=2048,
+    messages=[{"role": "user",
+               "content": "Write a FastAPI CRUD endpoint for User model"}]
+)
+# Full cost trace at app.portkey.ai ✨</textarea>
+        </div>
+        <div class="toggle-row"><button class="toggle-btn" id="toggleBtn" onclick="toggleMode()">Edit</button></div>
+        <div class="watermark">
+            <div class="watermark-logo">P</div>
+            <div class="watermark-text">portkey.ai &nbsp;·&nbsp; <span>AI Gateway for GPT-5.3-Codex</span></div>
+        </div>
+    </div>
+    <script>
+        const KW = /\b(import|from|as|def|class|return|if|elif|else|for|while|in|not|and|or|is|None|True|False|try|except|with|raise|lambda|pass|break|continue|yield|async|await|global|nonlocal|del)\b/g;
+        const BI = /\b(os|str|int|float|bool|list|dict|tuple|set|len|print|range|type|getenv|self|super|open|json|OpenAI)\b/g;
+        function render(code) {
+            document.getElementById('codeDisplay').innerHTML = code.split('\n').map(line => {
+                if (!line.trim()) return '<div class="code-line">&nbsp;</div>';
+                let e = line.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                e = e.replace(/(#.*)$/, '<span class="cmt">$1</span>');
+                const ci = e.indexOf('<span class="cmt">');
+                const cp = ci >= 0 ? e.slice(0, ci) : e, cm = ci >= 0 ? e.slice(ci) : '';
+                let h = cp;
+                h = h.replace(/(f?"""[\s\S]*?"""|f?'[^']*'|f?"[^"]*")/g, '<span class="str">$1</span>');
+                h = h.replace(/\b(\d+\.?\d*)\b/g, '<span class="num">$1</span>');
+                h = h.replace(KW, '<span class="kw">$1</span>');
+                h = h.replace(BI, '<span class="bi">$1</span>');
+                h = h.replace(/\bdef\s+([a-zA-Z_]\w*)/g, (m, n) => m.replace(n, `<span class="fn">${n}</span>`));
+                h = h.replace(/(\.[a-z_][a-zA-Z0-9_]*)\s*\(/g, '<span class="fn">$1</span>(');
+                return `<div class="code-line">${h + cm}</div>`;
+            }).join('');
+        }
+        let editMode = false;
+        const display = document.getElementById('codeDisplay'), ta = document.getElementById('editorTextarea'), btn = document.getElementById('toggleBtn'), fn = document.getElementById('filename'), origFn = fn.textContent;
+        function toggleMode() {
+            editMode = !editMode;
+            if (editMode) { display.style.display = 'none'; ta.style.display = 'block'; ta.focus(); btn.textContent = 'Done'; fn.textContent = origFn + ' — Editing'; }
+            else { ta.style.display = 'none'; display.style.display = 'block'; btn.textContent = 'Edit'; fn.textContent = origFn; render(ta.value); }
+        }
+        ta.addEventListener('keydown', e => { if (e.key === 'Tab') { e.preventDefault(); const s = ta.selectionStart; ta.value = ta.value.slice(0, s) + '  ' + ta.value.slice(ta.selectionEnd); ta.selectionStart = ta.selectionEnd = s + 2; } });
+        render(ta.value);
+    </script>
+</body>
+
+</html>

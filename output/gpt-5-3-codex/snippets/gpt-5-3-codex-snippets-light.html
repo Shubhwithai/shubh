@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GPT-5.3-Codex — Portkey AI</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-width: 420px;
+            min-height: 100vh;
+            font-family: 'Inter', sans-serif;
+            position: relative;
+            overflow: auto;
+            background: #f0f0f5;
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image: linear-gradient(rgba(160, 150, 200, 0.18) 1px, transparent 1px), linear-gradient(90deg, rgba(160, 150, 200, 0.18) 1px, transparent 1px);
+            background-size: 40px 40px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        body::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(ellipse 55% 70% at -5% 60%, rgba(167, 243, 208, 0.5) 0%, transparent 70%), radial-gradient(ellipse 50% 60% at 105% 50%, rgba(186, 230, 253, 0.45) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .content {
+            position: relative;
+            z-index: 1;
+            padding: 64px 64px 0 64px;
+        }
+
+        .logos {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 36px;
+        }
+
+        .logo-portkey {
+            width: 52px;
+            height: 52px;
+            background: #ede9fe;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .logo-portkey svg {
+            width: 28px;
+            height: 28px;
+        }
+
+        /* OpenAI green */
+        .logo-provider {
+            width: 52px;
+            height: 52px;
+            background: #d1fae5;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .logo-provider svg {
+            width: 26px;
+            height: 26px;
+        }
+
+        .provider-name {
+            font-size: 28px;
+            font-weight: 600;
+            color: #1a1523;
+            letter-spacing: -0.3px;
+        }
+
+        .model-name {
+            font-size: 52px;
+            font-weight: 700;
+            color: #0f0a1e;
+            letter-spacing: -1px;
+            line-height: 1.15;
+            margin-bottom: 16px;
+        }
+
+        .model-desc {
+            font-size: 24px;
+            line-height: 1.5;
+            color: #4a4060;
+            font-weight: 400;
+            max-width: 680px;
+            margin-bottom: 48px;
+        }
+
+        .code-card {
+            background: #ffffff;
+            border-radius: 20px 20px 0 0;
+            border: 1px solid rgba(200, 195, 220, 0.5);
+            border-bottom: none;
+            box-shadow: 0 -4px 40px rgba(100, 80, 160, 0.08);
+            overflow: hidden;
+        }
+
+        .code-body {
+            padding: 28px 32px 0 32px;
+            font-family: 'Fira Code', monospace;
+            font-size: 20px;
+            line-height: 1.75;
+            overflow: hidden;
+        }
+
+        .code-row {
+            display: flex;
+            align-items: baseline;
+        }
+
+        .line-num {
+            width: 36px;
+            text-align: right;
+            color: #c8c0dc;
+            font-size: 17px;
+            user-select: none;
+            margin-right: 28px;
+            flex-shrink: 0;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .code-text {
+            white-space: pre;
+            color: #1a1030;
+        }
+
+        .kw {
+            color: #7c3aed;
+        }
+
+        .fn {
+            color: #0891b2;
+        }
+
+        .str {
+            color: #0891b2;
+        }
+
+        .num {
+            color: #b45309;
+        }
+
+        .cmt {
+            color: #9ca3af;
+            font-style: italic;
+        }
+
+        .editor-textarea {
+            display: none;
+            width: 100%;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: #1a1030;
+            font-family: 'Fira Code', monospace;
+            font-size: 20px;
+            line-height: 1.75;
+            resize: none;
+            padding: 28px 32px 28px 96px;
+            min-height: 300px;
+        }
+
+        .toggle-row {
+            display: flex;
+            justify-content: flex-end;
+            padding: 8px 16px;
+            border-top: 1px solid rgba(200, 195, 220, 0.3);
+            background: #faf9fc;
+        }
+
+        .toggle-btn {
+            background: rgba(5, 150, 105, 0.08);
+            color: #059669;
+            border: 1px solid rgba(5, 150, 105, 0.2);
+            border-radius: 8px;
+            padding: 4px 16px;
+            font-family: 'Inter', sans-serif;
+            font-size: 13px;
+            cursor: pointer;
+            transition: background 0.15s;
+            margin-bottom: 10px;
+        }
+
+        .toggle-btn:hover {
+            background: rgba(5, 150, 105, 0.14);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="content">
+        <!-- Title bar (for dashboard code extraction) -->
+        <div style="display:none">
+            <span id="filename">gpt-5-3-codex-portkey.py</span>
+        </div>
+        <div class="logos">
+            <!-- Portkey icon -->
+            <div class="logo-portkey">
+                <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="6" cy="14" r="3" fill="#7c3aed" />
+                    <circle cx="22" cy="7" r="3" fill="#7c3aed" />
+                    <circle cx="22" cy="21" r="3" fill="#7c3aed" />
+                    <line x1="9" y1="14" x2="19" y2="7.5" stroke="#7c3aed" stroke-width="2" stroke-linecap="round" />
+                    <line x1="9" y1="14" x2="19" y2="20.5" stroke="#7c3aed" stroke-width="2" stroke-linecap="round" />
+                </svg>
+            </div>
+            <!-- OpenAI icon — simple 4-point star -->
+            <div class="logo-provider">
+                <svg viewBox="0 0 26 26" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M13 3 C13 3 15.5 9 19 11 C15.5 13 13 19 13 19 C13 19 10.5 13 7 11 C10.5 9 13 3 13 3Z"
+                        fill="#059669" />
+                    <circle cx="13" cy="11" r="2.5" fill="#d1fae5" />
+                </svg>
+            </div>
+            <span class="provider-name">OpenAI</span>
+        </div>
+        <h1 class="model-name">GPT-5.3-Codex</h1>
+        <p class="model-desc">OpenAI's most capable coding model — multi-file reasoning, autonomous debugging, and 1M
+            token context. Built for production code generation workflows.</p>
+        <div class="code-card">
+            <div class="code-body" id="codeDisplay"></div>
+            <textarea class="editor-textarea" id="editorTextarea" spellcheck="false">from openai import OpenAI
+from portkey_ai import PORTKEY_GATEWAY_URL, createHeaders
+
+# Drop-in for openai.OpenAI — zero SDK changes
+client = OpenAI(
+    api_key=os.getenv("OPENAI_API_KEY"),
+    base_url=PORTKEY_GATEWAY_URL,
+    default_headers=createHeaders(
+        api_key=os.getenv("PORTKEY_API_KEY"),
+        provider="openai",
+        metadata={"feature": "codegen",
+                  "_user": "dev_42"}
+    )
+)
+
+response = client.chat.completions.create(
+    model="gpt-5.3-codex",
+    max_tokens=2048,
+    messages=[{"role": "user",
+               "content": "Write a FastAPI CRUD endpoint"}]
+)
+# Logged + cost-tracked at app.portkey.ai ✨</textarea>
+            <div class="toggle-row">
+                <button class="toggle-btn" id="toggleBtn" onclick="toggleMode()">Edit</button>
+            </div>
+        </div>
+    </div>
+    <script>
+        const KW = /\b(import|from|as|def|class|return|if|elif|else|for|while|in|not|and|or|is|None|True|False|try|except|with|raise|lambda|pass|break|continue|yield|async|await)\b/g;
+        const BIN = /\b(os|str|int|float|bool|list|dict|tuple|print|len|getenv|self|super|OpenAI)\b/g;
+        function highlight(line) {
+            if (!line.trim()) return '&nbsp;';
+            let e = line.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            e = e.replace(/(#.*)$/, '<span class="cmt">$1</span>');
+            const ci = e.indexOf('<span class="cmt">'); const code = ci >= 0 ? e.slice(0, ci) : e; const comm = ci >= 0 ? e.slice(ci) : '';
+            let h = code;
+            h = h.replace(/(f?'[^']*'|f?"[^"]*")/g, '<span class="str">$1</span>');
+            h = h.replace(/\b(\d+\.?\d*)\b/g, '<span class="num">$1</span>');
+            h = h.replace(KW, '<span class="kw">$1</span>');
+            h = h.replace(BIN, '<span class="fn">$1</span>');
+            h = h.replace(/\bdef\s+([a-zA-Z_]\w*)/g, (m, n) => m.replace(n, `<span class="fn">${n}</span>`));
+            h = h.replace(/(\.[a-z_]\w*)\s*\(/g, '<span class="fn">$1</span>(');
+            return h + comm;
+        }
+        function renderCode(code) {
+            document.getElementById('codeDisplay').innerHTML = code.split('\n').map((line, i) =>
+                `<div class="code-row"><span class="line-num">${i + 1}</span><span class="code-text">${highlight(line)}</span></div>`
+            ).join('');
+        }
+        let editMode = false; const display = document.getElementById('codeDisplay'), ta = document.getElementById('editorTextarea'), btn = document.getElementById('toggleBtn');
+        function toggleMode() { editMode = !editMode; if (editMode) { display.style.display = 'none'; ta.style.display = 'block'; ta.focus(); btn.textContent = 'Done'; } else { ta.style.display = 'none'; display.style.display = 'block'; btn.textContent = 'Edit'; renderCode(ta.value); } }
+        ta.addEventListener('keydown', e => { if (e.key === 'Tab') { e.preventDefault(); const s = ta.selectionStart; ta.value = ta.value.slice(0, s) + '  ' + ta.value.slice(ta.selectionEnd); ta.selectionStart = ta.selectionEnd = s + 2; } });
+        renderCode(ta.value);
+    </script>
+</body>
+
+</html>

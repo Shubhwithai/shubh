@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gemini 3.1 Pro Preview — Portkey AI</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Fira+Code:wght@400;500&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* ── Page / Canvas ─────────────────────────────────────────────── */
+        body {
+            min-width: 420px;
+            min-height: 100vh;
+            font-family: 'Inter', sans-serif;
+            position: relative;
+            overflow: auto;
+            background: #f0f0f5;
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(160, 150, 200, 0.18) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(160, 150, 200, 0.18) 1px, transparent 1px);
+            background-size: 40px 40px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        body::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background:
+                radial-gradient(ellipse 55% 70% at -5% 60%, rgba(59, 130, 246, 0.45) 0%, transparent 70%),
+                radial-gradient(ellipse 50% 60% at 105% 50%, rgba(219, 234, 254, 0.40) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .content {
+            position: relative;
+            z-index: 1;
+            padding: 64px 64px 0 64px;
+        }
+
+        .logos {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 36px;
+        }
+
+        .logo-portkey {
+            width: 52px;
+            height: 52px;
+            background: #ede9fe;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .logo-portkey svg {
+            width: 28px;
+            height: 28px;
+        }
+
+        /* Provider icon — Google Blue */
+        .logo-provider {
+            width: 52px;
+            height: 52px;
+            background: #dbeafe;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .logo-provider svg {
+            width: 26px;
+            height: 26px;
+        }
+
+        .provider-name {
+            font-size: 28px;
+            font-weight: 600;
+            color: #1a1523;
+            letter-spacing: -0.3px;
+        }
+
+        .model-name {
+            font-size: 52px;
+            font-weight: 700;
+            color: #0f0a1e;
+            letter-spacing: -1px;
+            line-height: 1.15;
+            margin-bottom: 16px;
+        }
+
+        .model-desc {
+            font-size: 24px;
+            line-height: 1.5;
+            color: #4a4060;
+            font-weight: 400;
+            max-width: 680px;
+            margin-bottom: 48px;
+        }
+
+        .code-card {
+            background: #ffffff;
+            border-radius: 20px 20px 0 0;
+            border: 1px solid rgba(200, 195, 220, 0.5);
+            border-bottom: none;
+            box-shadow: 0 -4px 40px rgba(100, 80, 160, 0.10);
+            overflow: hidden;
+        }
+
+        .code-body {
+            padding: 28px 32px 0 32px;
+            font-family: 'Fira Code', monospace;
+            font-size: 20px;
+            line-height: 1.75;
+            overflow: hidden;
+        }
+
+        .code-row {
+            display: flex;
+            align-items: baseline;
+        }
+
+        .line-num {
+            width: 36px;
+            text-align: right;
+            color: #c8c0dc;
+            font-size: 17px;
+            user-select: none;
+            margin-right: 28px;
+            flex-shrink: 0;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .code-text {
+            white-space: pre;
+            color: #1a1030;
+        }
+
+        /* Syntax colours */
+        k-w {
+            color: #7c3aed;
+        }
+
+        f-n {
+            color: #0891b2;
+        }
+
+        s-t {
+            color: #0891b2;
+        }
+
+        n-m {
+            color: #b45309;
+        }
+
+        c-m {
+            color: #9ca3af;
+            font-style: italic;
+        }
+
+        .editor-textarea {
+            display: none;
+            width: 100%;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: #1a1030;
+            font-family: 'Fira Code', monospace;
+            font-size: 20px;
+            line-height: 1.75;
+            resize: none;
+            padding: 28px 32px 28px 96px;
+            min-height: 300px;
+        }
+
+        .toggle-row {
+            display: flex;
+            justify-content: flex-end;
+            padding: 8px 16px;
+            border-top: 1px solid rgba(200, 195, 220, 0.3);
+            background: #faf9fc;
+        }
+
+        .toggle-btn {
+            background: rgba(37, 99, 235, 0.08);
+            color: #2563eb;
+            border: 1px solid rgba(37, 99, 235, 0.2);
+            border-radius: 8px;
+            padding: 4px 16px;
+            font-family: 'Inter', sans-serif;
+            font-size: 13px;
+            cursor: pointer;
+            transition: background 0.15s;
+            margin-bottom: 10px;
+        }
+
+        .toggle-btn:hover {
+            background: rgba(37, 99, 235, 0.14);
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="content">
+        <span id="filename" style="display:none">gemini-3-1-preview-portkey-light.py</span>
+
+        <div class="logos">
+            <div class="logo-portkey">
+                <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="6" cy="14" r="3" fill="#7c3aed" />
+                    <circle cx="22" cy="7" r="3" fill="#7c3aed" />
+                    <circle cx="22" cy="21" r="3" fill="#7c3aed" />
+                    <line x1="9" y1="14" x2="19" y2="7.5" stroke="#7c3aed" stroke-width="2" stroke-linecap="round" />
+                    <line x1="9" y1="14" x2="19" y2="20.5" stroke="#7c3aed" stroke-width="2" stroke-linecap="round" />
+                </svg>
+            </div>
+
+            <div class="logo-provider">
+                <svg viewBox="0 0 26 26" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path
+                        d="M13 5 C8.6 5 5 8.6 5 13 C5 17.4 8.6 21 13 21 C15.2 21 17.2 20.1 18.6 18.7 L15.7 15.8 C15 16.5 14 17 13 17 C10.8 17 9 15.2 9 13 C9 10.8 10.8 9 13 9 C14 9 14.9 9.4 15.5 10 L18.3 7.2 C16.9 5.8 15 5 13 5 Z"
+                        fill="#2563eb" />
+                    <path d="M12.5 13 H21 V10.5 H12.5 V13 Z" fill="#2563eb" />
+                </svg>
+            </div>
+            <span class="provider-name">Google Gemini</span>
+        </div>
+
+        <h1 class="model-name">Gemini 3.1 Pro Preview</h1>
+        <p class="model-desc">Google's frontier model with advanced deep reasoning and multimodal capabilities. Preview
+            APIs are routed safely with Portkey's fallback guarantees.</p>
+
+        <div class="code-card">
+            <div class="code-body" id="codeDisplay"></div>
+            <textarea class="editor-textarea" id="editorTextarea" spellcheck="false">from portkey_ai import Portkey
+
+client = Portkey(
+    api_key="PORTKEY_API_KEY",
+    provider="google",
+    Authorization="GOOGLE_API_KEY"
+).with_options(
+    metadata={
+        "_user": "research_team",
+        "feature": "deep-reasoning-pipeline"
+    }
+)
+
+response = client.chat.completions.create(
+    model="gemini-3.1-pro-preview",
+    max_tokens=2048,
+    messages=[{"role": "user", "content": "Analyze dataset..."}]
+)
+# Reasoning tokens transparently tracked in dashboard ✨</textarea>
+            <div class="toggle-row">
+                <button class="toggle-btn" id="toggleBtn" onclick="toggleMode()">Edit</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const KW = /\b(import|from|as|def|class|return|if|elif|else|for|while|in|not|and|or|is|None|True|False|try|except|with|raise|lambda|pass|break|continue|yield|async|await|global|nonlocal|del)\b/g;
+        const BIN = /\b(os|str|int|float|bool|list|dict|tuple|set|len|print|range|type|getenv|self|super|open|json|Portkey)\b/g;
+        function highlightLine(line) {
+            if (!line.trim()) return '&nbsp;';
+            let e = line.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            e = e.replace(/(#.*)$/, '<c-m>$1</c-m>');
+            const ci = e.indexOf('<c-m>'); const code = ci >= 0 ? e.slice(0, ci) : e; const comm = ci >= 0 ? e.slice(ci) : '';
+            let h = code;
+            h = h.replace(/(f?"""[\s\S]*?"""|f?'''[\s\S]*?'''|f?"[^"]*"|f?'[^']*')/g, '<s-t>$1</s-t>');
+            h = h.replace(/\b(\d+\.?\d*)\b/g, '<n-m>$1</n-m>');
+            h = h.replace(KW, '<k-w>$1</k-w>');
+            h = h.replace(BIN, '<f-n>$1</f-n>');
+            h = h.replace(/\bdef\s+([a-zA-Z_]\w*)/g, (m, n) => m.replace(n, `<f-n>${n}</f-n>`));
+            h = h.replace(/(\.[a-z_][a-zA-Z0-9_]*)\s*\(/g, '<f-n>$1</f-n>(');
+            return h + comm;
+        }
+        function renderCode(code) {
+            document.getElementById('codeDisplay').innerHTML = code.split('\n').map((line, i) =>
+                `<div class="code-row"><span class="line-num">${i + 1}</span><span class="code-text">${highlightLine(line)}</span></div>`
+            ).join('');
+        }
+        let editMode = false; const display = document.getElementById('codeDisplay'); const textarea = document.getElementById('editorTextarea'); const btn = document.getElementById('toggleBtn');
+        function toggleMode() {
+            editMode = !editMode;
+            if (editMode) { display.style.display = 'none'; textarea.style.display = 'block'; textarea.focus(); btn.textContent = 'Done'; }
+            else { textarea.style.display = 'none'; display.style.display = 'block'; btn.textContent = 'Edit'; renderCode(textarea.value); }
+        }
+        textarea.addEventListener('keydown', e => {
+            if (e.key === 'Tab') { e.preventDefault(); const s = textarea.selectionStart; textarea.value = textarea.value.slice(0, s) + '  ' + textarea.value.slice(textarea.selectionEnd); textarea.selectionStart = textarea.selectionEnd = s + 2; }
+        });
+        renderCode(textarea.value);
+    </script>
+</body>
+
+</html>
