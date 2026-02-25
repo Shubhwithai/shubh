@@ -274,21 +274,56 @@ response = client.chat.completions.create(
         </div>
     </div>
     <script>
-        const KW = /\b(import|from|as|def|class|return|if|elif|else|for|while|in|not|and|or|is|None|True|False|try|except|with|raise|lambda|pass|break|continue|yield|async|await)\b/g;
-        const BIN = /\b(os|str|int|float|bool|list|dict|tuple|print|len|getenv|self|super|OpenAI)\b/g;
+        // Safe highlight: each regex only runs on text NOT already inside a <span>
+        function applyToPlainText(input, regex, cssClass) {
+            var parts = [];
+            var spanRe = /<span[^>]*>[\s\S]*?<\/span>/g;
+            var m, prev = 0;
+            while ((m = spanRe.exec(input)) !== null) {
+                var plain = input.slice(prev, m.index);
+                parts.push(plain.replace(regex, '<span class="' + cssClass + '">$1</span>'));
+                parts.push(m[0]);
+                prev = m.index + m[0].length;
+            }
+            parts.push(input.slice(prev).replace(regex, '<span class="' + cssClass + '">$1</span>'));
+            return parts.join('');
+        }
+
         function highlight(line) {
             if (!line.trim()) return '&nbsp;';
-            let e = line.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-            e = e.replace(/(#.*)$/, '<span class="cmt">$1</span>');
-            const ci = e.indexOf('<span class="cmt">'); const code = ci >= 0 ? e.slice(0, ci) : e; const comm = ci >= 0 ? e.slice(ci) : '';
-            let h = code;
-            h = h.replace(/(f?'[^']*'|f?"[^"]*")/g, '<span class="str">$1</span>');
-            h = h.replace(/\b(\d+\.?\d*)\b/g, '<span class="num">$1</span>');
-            h = h.replace(KW, '<span class="kw">$1</span>');
-            h = h.replace(BIN, '<span class="fn">$1</span>');
-            h = h.replace(/\bdef\s+([a-zA-Z_]\w*)/g, (m, n) => m.replace(n, `<span class="fn">${n}</span>`));
-            h = h.replace(/(\.[a-z_]\w*)\s*\(/g, '<span class="fn">$1</span>(');
-            return h + comm;
+            var raw = line.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+            // 1. Extract trailing comment (# outside quotes)
+            var commentStart = -1, inStr = false, strChar = '';
+            for (var i = 0; i < raw.length; i++) {
+                var ch = raw[i];
+                if (!inStr && (ch === '"' || ch === "'")) { inStr = true; strChar = ch; }
+                else if (inStr && ch === strChar && (i === 0 || raw[i - 1] !== '\\')) { inStr = false; }
+                else if (!inStr && ch === '#') { commentStart = i; break; }
+            }
+            var code = commentStart >= 0 ? raw.slice(0, commentStart) : raw;
+            var comment = commentStart >= 0 ? '<span class="cmt">' + raw.slice(commentStart) + '</span>' : '';
+
+            // 2. Strings first (double + single + f-strings)
+            code = applyToPlainText(code, /(f?"[^"]*"|f?'[^']*')/g, 'str');
+
+            // 3. Numbers
+            code = applyToPlainText(code, /\b(\d+\.?\d*)\b/g, 'num');
+
+            // 4. Keywords — 'class' excluded to avoid matching class= inside span attrs
+            code = applyToPlainText(code,
+                /\b(import|from|as|def|return|if|elif|else|for|while|in|not|and|or|is|None|True|False|try|except|with|raise|lambda|pass|break|continue|yield|async|await)\b/g,
+                'kw');
+
+            // 5. Built-ins — type names excluded (str/int/bool etc match inside class="str")
+            code = applyToPlainText(code,
+                /\b(os|len|print|range|getenv|self|super|open|json|Any|Optional|OpenAI|Portkey|createHeaders)\b/g,
+                'fn');
+
+            // 6. Method calls
+            code = applyToPlainText(code, /(\.[ a-z_][a-zA-Z0-9_]*)\s*(?=\()/g, 'fn');
+
+            return code + comment;
         }
         function renderCode(code) {
             document.getElementById('codeDisplay').innerHTML = code.split('\n').map((line, i) =>

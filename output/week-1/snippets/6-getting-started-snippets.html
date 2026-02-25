@@ -266,8 +266,8 @@ print(response.choices[0].message.content)</textarea>
     /* ─────────────────────────────────────────────────
        Syntax highlighter (Python-aware)
     ───────────────────────────────────────────────── */
-    const KEYWORDS = /\b(import|from|as|def|class|return|if|elif|else|for|while|in|not|and|or|is|None|True|False|try|except|with|raise|lambda|pass|break|continue|yield|async|await|global|nonlocal|del)\b/g;
-    const BUILTINS = /\b(str|int|float|bool|list|dict|tuple|set|len|print|range|type|os|getenv|open|super|self|cls|any|all|min|max|sum|zip|map|filter|enumerate|input|format|vars|dir)\b/g;
+    const KEYWORDS = /\b(import|from|as|def|return|if|elif|else|for|while|in|not|and|or|is|None|True|False|try|except|with|raise|lambda|pass|break|continue|yield|async|await|global|nonlocal|del)\b/g;
+    const BUILTINS = /\b(len|print|range|os|getenv|open|super|self|cls|any|all|min|max|sum|zip|map|filter|enumerate|input|format|vars|dir|Portkey|createHeaders)\b/g;
 
     function renderHighlight(code) {
       const lines = code.split('\n');

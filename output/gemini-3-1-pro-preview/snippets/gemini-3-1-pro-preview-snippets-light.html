@@ -280,8 +280,8 @@ response = client.chat.completions.create(
     </div>
 
     <script>
-        const KW = /\b(import|from|as|def|class|return|if|elif|else|for|while|in|not|and|or|is|None|True|False|try|except|with|raise|lambda|pass|break|continue|yield|async|await|global|nonlocal|del)\b/g;
-        const BIN = /\b(os|str|int|float|bool|list|dict|tuple|set|len|print|range|type|getenv|self|super|open|json|Portkey)\b/g;
+        const KW = /\b(import|from|as|def|return|if|elif|else|for|while|in|not|and|or|is|None|True|False|try|except|with|raise|lambda|pass|break|continue|yield|async|await|global|nonlocal|del)\b/g;
+        const BIN = /\b(os|len|print|range|type|getenv|self|super|open|json|Portkey)\b/g;
         function highlightLine(line) {
             if (!line.trim()) return '&nbsp;';
             let e = line.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');

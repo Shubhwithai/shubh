@@ -16,8 +16,8 @@ Use this skill when a user asks to:
 Before generating, identify:
 
 1. **Topic / Content Idea** — What is the tweet about? (tool, news, insight, result, opinion, code demo)
-2. **Output Type** — Single tweet OR full thread (default to thread if topic is educational/technical)
-3. **Format** — Which viral format fits best? (see Format Menu below)
+2. **Output Type** — Generate 3-4 different, standalone tweets based on the code snippets. DO NOT generate a thread.
+3. **Format** — Pick 3-4 different formats from the Format Menu below (one for each tweet).
 4. **Tone** — Technical & Expert / Casual & Relatable / Bold & Provocative / Educational
 5. **Code Snippet?** — If the topic involves a tool or workflow, include a code example formatted for screenshot
 6. **Web Search Needed?** — If the topic is a recent AI tool, news event, launch, or trend, use web search BEFORE writing
@@ -45,9 +45,9 @@ Extract: specific numbers, dates, feature names, notable comparisons — these m
 
 ## Step 3: Select Format
 
-### Single Tweet vs. Thread Decision
-- **Single tweet** → Opinion, hot take, quick tip, before/after, result stat
-- **Thread (5–8 tweets)** → Technical tutorial, tool launch, comparison, how-I story, list post
+### Tweet Generation Strategy
+Generate 3-4 distinct, standalone tweets based on the provided topic/code snippets. Do NOT link them as a thread.
+Pick 3-4 different formats from the menu below to provide variety.
 
 ### FORMAT MENU
 
@@ -78,7 +78,7 @@ Extract: specific numbers, dates, feature names, notable comparisons — these m
 4. **No fluff.** Every word earns its place.
 5. **End with a hook** — question, cliffhanger, or CTA that drives replies/retweets.
 6. **Max 1-2 hashtags.** Best performers: `#GenAI` `#AIAgents` `#MCP` `#BuildInPublic` `#MachineLearning` `#LLM` `#Python`
-7. **For threads:** Use `🧵` on tweet 1. Number subsequent tweets `2/` `3/` etc. Each part ≤ 280 chars.
+7. **No Threads:** DO NOT use `🧵`, do not number tweets. Each tweet must be standalone and ≤ 280 chars (excluding code snippets).
 
 ---
 
@@ -173,67 +173,6 @@ But after [experience], here's what I now know:
 
 ---
 
-### Thread Structure (5–8 Tweets)
-
-#### Tweet 1 — Hook (≤ 200 chars)
-Stop the scroll. Use a pain point, shocking stat, or bold claim. End with `🧵` to signal thread.
-
-**Proven hook patterns:**
-```
-Your AI app just went down because OpenAI had an outage.
-Here's how to make it bulletproof with 2 lines of code: 🧵
-```
-```
-Switching between GPT-4, Claude, and Gemini used to require rewriting your entire codebase.
-Now it takes 1 line: 🧵
-```
-```
-It's only been [X] since [EVENT], and the results are already wild.
-The [N] most impressive things I've seen: 🧵
-```
-```
-Stop [common bad practice].
-Every time you [do X], you're [losing time/money/reliability].
-There's a better way: 🧵
-```
-```
-[Tool] just shipped [feature].
-Here's what it means for your AI apps: 🧵
-```
-
-#### Tweet 2 — Problem / Context
-- Why this pain point matters for developers/builders
-- Relatable frustration: cost, reliability, vendor lock-in, complexity
-- No solution yet — build tension
-
-#### Tweets 3–5 — Solution with Code or Steps
-- One concept per tweet
-- Reference screenshots: `[screenshot: code-snippet-1]`
-- Emphasize simplicity: "2-line integration", "zero code changes"
-- Show before → after where possible
-
-#### Tweet 6 — Results / Benefits
-```
-What you get:
-→ [Benefit 1]
-→ [Benefit 2]
-→ [Benefit 3]
-→ [Benefit 4]
-
-All through a single unified API.
-```
-
-#### Tweet 7 — CTA
-```
-Full docs / cookbook: [link]
-
-⭐ Star on GitHub: [link]
-
-Follow @[handle] for more [topic] tips.
-```
-
----
-
 ### Code Snippet Guidelines
 
 When the tweet involves a tool or technical workflow, include code formatted for screenshots.
@@ -290,35 +229,42 @@ response = client.[method](
 
 ---
 
-### For a Thread (also save as `.md` file when requested)
+### Formatting the 3-4 Tweets Output (save as `.md` file when requested)
 
-Use this exact file structure when generating a full thread or saving to a `tweets/` folder:
+Use this exact file structure when generating the tweets or saving to a `tweets/` folder. DO NOT generate a thread, just 3-4 separate standalone tweets:
 
 ```markdown
-# [Topic Title] - Tweet Thread
+# [Topic Title] - 3-4 Tweet Variations
 
-## Thread
+## Tweet 1: [Format Name]
 
-**Tweet 1 (Hook):**
-[content]
+[Full tweet content completely ready to post]
 
-**Tweet 2:**
-[content]
+**Why this works:** [1 sentence explanation]
 
-**Tweet 3:**
-[content — reference screenshot if code]
+---
 
-**Tweet 4:**
-[content]
+## Tweet 2: [Format Name]
 
-**Tweet 5:**
-[content]
+[Full tweet content completely ready to post]
 
-**Tweet 6 (Results):**
-[content]
+**Why this works:** [1 sentence explanation]
 
-**Tweet 7 (CTA):**
-[content]
+---
+
+## Tweet 3: [Format Name]
+
+[Full tweet content completely ready to post]
+
+**Why this works:** [1 sentence explanation]
+
+---
+
+## Tweet 4 (Optional): [Format Name]
+
+[Full tweet content completely ready to post]
+
+**Why this works:** [1 sentence explanation]
 
 ---
 
@@ -327,28 +273,12 @@ Use this exact file structure when generating a full thread or saving to a `twee
 ### code-snippet-1
 [code block]
 
-### code-snippet-2
-[code block]
-
----
-
-## Hashtags
-
-[1–2 relevant hashtags]
-
----
-
-## Posting Notes
-
-- **Best times:** 9–10 AM or 6 PM in your audience's timezone
-- **Engagement window:** Reply to every comment in the first 30 minutes
-- **Visual:** Pair Tweet 1 with a screenshot or short demo video
-- **Follow-up:** Reply to Tweet 1 with the cookbook/docs link after posting
+[any other snippets]
 ```
 
 **File naming convention:** `{topic-slug}-tweet.md`
 
-Examples: `gateway-fallbacks-tweet.md` · `claude-code-review-tweet.md` · `rag-vs-prompting-tweet.md`
+Examples: `gateway-fallbacks-tweets.md` · `claude-code-review-tweets.md`
 
 ---
 
@@ -362,7 +292,7 @@ Examples: `gateway-fallbacks-tweet.md` · `claude-code-review-tweet.md` · `rag-
 - ❌ Rehashing old news without a new angle or take
 - ❌ Long paragraphs — line breaks are free, use them
 - ❌ Code snippets longer than 12 lines in screenshots
-- ❌ Threads longer than 8 tweets — split into a series instead
+- ❌ Do NOT generate a thread. Generate 3-4 separate, individual tweets.
 
 ---
 

@@ -234,7 +234,7 @@ agent.print_response("What are AI agent frameworks?")
         </div>
     </div>
     <script>
-        const KW = /\b(import|from|as|def|class|return|if|elif|else|for|while|in|not|and|or|is|None|True|False|try|except|with|raise|lambda|pass|break|continue|yield|async|await|global|nonlocal|del)\b/g;
+        const KW = /\b(import|from|as|def|return|if|elif|else|for|while|in|not|and|or|is|None|True|False|try|except|with|raise|lambda|pass|break|continue|yield|async|await|global|nonlocal|del)\b/g;
         const BI = /\b(str|int|float|bool|list|dict|tuple|set|len|print|range|type|os|getenv|open|super|self|cls|any|all|min|max|sum|zip|map|filter|json)\b/g;
         function renderHighlight(code) {
             document.getElementById('codeDisplay').innerHTML = code.split('\n').map(line => {

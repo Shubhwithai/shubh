@@ -299,8 +299,8 @@
 
     <script>
         /* ── Syntax highlighter (light Python theme) ────────────────────── */
-        const KW = /\b(import|from|as|def|class|return|if|elif|else|for|while|in|not|and|or|is|None|True|False|try|except|with|raise|lambda|pass|break|continue|yield|async|await|global|nonlocal|del)\b/g;
-        const BIN = /\b(os|str|int|float|bool|list|dict|tuple|set|len|print|range|type|getenv|self|super|open|json|Any|Optional)\b/g;
+        const KW = /\b(import|from|as|def|return|if|elif|else|for|while|in|not|and|or|is|None|True|False|try|except|with|raise|lambda|pass|break|continue|yield|async|await|global|nonlocal|del)\b/g;
+        const BIN = /\b(os|len|print|range|getenv|self|super|open|json|Any|Optional|Portkey|createHeaders)\b/g;
 
         function highlightLine(line) {
             if (!line.trim()) return '&nbsp;';
